@@ -6,7 +6,14 @@ import type { Invitation, PublicEvent, RegistryLink } from '../lib/api/types';
 import { downloadIcs } from '../lib/calendar';
 import { formatDate, invitationDateParts } from '../lib/dates';
 import { clampGuestCount, formatPhoneInput, isValidPhone } from '../lib/phone';
-import { displayMessage, fail, networkMessage, ok, type ApiResult } from '../lib/result';
+import {
+  asApiError,
+  displayMessage,
+  fail,
+  networkMessage,
+  ok,
+  type ApiResult,
+} from '../lib/result';
 import { canSubmitRSVP, recordRSVPSubmission } from '../lib/rsvpThrottle';
 import { templateClass } from '../lib/templates';
 import { isValidEmail, safeHttpUrl, safeImageUrl } from '../lib/validation';
@@ -62,19 +69,23 @@ export function RsvpPage() {
     queryKey: ['rsvp', token, eventId],
     enabled: Boolean(token || eventId),
     queryFn: async (): Promise<ApiResult<Load>> => {
-      if (token) {
-        const result = await api.guest.getInvitationByToken(token);
+      try {
+        if (token) {
+          const result = await api.guest.getInvitationByToken(token);
+          if (!result.ok) return result;
+          if (!result.data.events) return fail('not_found', 'Not found');
+          return ok({
+            type: 'invitation',
+            invitation: result.data,
+            event: toRsvpEvent(result.data.events),
+          });
+        }
+        const result = await api.events.getById(eventId || '');
         if (!result.ok) return result;
-        if (!result.data.events) return fail('not_found', 'Not found');
-        return ok({
-          type: 'invitation',
-          invitation: result.data,
-          event: toRsvpEvent(result.data.events),
-        });
+        return ok({ type: 'walkin', event: toRsvpEvent(result.data) });
+      } catch (error) {
+        return asApiError(error);
       }
-      const result = await api.events.getById(eventId || '');
-      if (!result.ok) return result;
-      return ok({ type: 'walkin', event: toRsvpEvent(result.data) });
     },
   });
 
@@ -115,16 +126,22 @@ export function RsvpPage() {
     );
   }
 
-  if (query.data && !query.data.ok) {
-    if (query.data.error.kind === 'network') {
-      return (
-        <Shell templateId="shabby-chic">
-          <div className="evite-card">
-            <ServiceUnreachable onRetry={() => void query.refetch()} />
-          </div>
-        </Shell>
-      );
-    }
+  const loadError = query.isError
+    ? asApiError(query.error)
+    : query.data && !query.data.ok
+      ? query.data
+      : null;
+  if (loadError && !loadError.ok && loadError.error.kind !== 'not_found') {
+    return (
+      <Shell templateId="shabby-chic">
+        <div className="evite-card">
+          <ServiceUnreachable onRetry={() => void query.refetch()} />
+        </div>
+      </Shell>
+    );
+  }
+
+  if (loadError && !loadError.ok) {
     return (
       <Shell templateId="shabby-chic">
         <NotFound />
@@ -297,7 +314,9 @@ function RsvpForm({
     setBusy(false);
     if (!result.ok) {
       setError(
-        result.error.kind === 'network'
+        result.error.kind === 'network' ||
+          result.error.kind === 'auth' ||
+          result.error.kind === 'unknown'
           ? networkMessage()
           : displayMessage(result.error.message, 'Failed to submit response'),
       );

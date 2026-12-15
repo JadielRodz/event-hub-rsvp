@@ -51,6 +51,8 @@ export const MOCK_TOKENS = {
   declined: '77777777-7777-4777-8777-777777777777',
   offline: '99999999-9999-4999-8999-999999999999',
   slow: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+  denied: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+  config: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
 } as const;
 
 interface MockUser extends SessionUser {
@@ -660,6 +662,12 @@ export function createMockApi(options: MockApiOptions = {}): DataApi {
   const guest: GuestApi = {
     async getInvitationByToken(token) {
       if (token === MOCK_TOKENS.offline) return fail('network', networkMessage());
+      if (token === MOCK_TOKENS.denied) {
+        return fail('auth', 'Missing or insufficient permissions.', 'permission-denied');
+      }
+      if (token === MOCK_TOKENS.config) {
+        throw new Error('Firebase web config is missing. Set the VITE_FIREBASE_* variables.');
+      }
       if (token === MOCK_TOKENS.slow) return new Promise(() => {});
       const down = offline<InvitationWithEvent>();
       if (down) return down;

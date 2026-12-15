@@ -41,6 +41,46 @@ describe('RSVP states', () => {
       await screen.findByRole('heading', { name: /can't reach the service right now/i }),
     ).toBeInTheDocument();
     expect(screen.queryByText(/failed to fetch/i)).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: /invitation not found/i }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('does not call a blocked or unconfigured read a missing invitation', async () => {
+    renderRsvp(`/rsvp.html?token=${MOCK_TOKENS.denied}`);
+    expect(
+      await screen.findByRole('heading', { name: /can't reach the service right now/i }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /try again/i })).toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: /invitation not found/i }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText(/\bundefined\b/i)).not.toBeInTheDocument();
+  });
+
+  it('shows the service message when Firebase config is missing', async () => {
+    renderRsvp(`/rsvp.html?token=${MOCK_TOKENS.config}`);
+    expect(
+      await screen.findByRole('heading', { name: /can't reach the service right now/i }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /try again/i })).toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: /invitation not found/i }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText(/\bundefined\b/i)).not.toBeInTheDocument();
+  });
+
+  it('shows not found for a missing link and a missing walk-in event', async () => {
+    const { unmount } = renderRsvp('/rsvp.html');
+    expect(
+      await screen.findByRole('heading', { name: /invitation not found/i }),
+    ).toBeInTheDocument();
+    unmount();
+    renderRsvp('/rsvp.html?event=00000000-0000-4000-8000-000000000099');
+    expect(
+      await screen.findByRole('heading', { name: /invitation not found/i }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/\bundefined\b/i)).not.toBeInTheDocument();
   });
 
   it('shows an already-responded invitation', async () => {

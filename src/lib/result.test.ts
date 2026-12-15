@@ -16,5 +16,10 @@ describe('error display', () => {
     expect(classifyError({ code: 'auth/network-request-failed', message: 'offline' }).kind).toBe(
       'network',
     );
+    expect(
+      classifyError({ code: 'permission-denied', message: 'Missing or insufficient permissions.' })
+        .kind,
+    ).toBe('auth');
+    expect(classifyError(new Error('Firebase web config is missing.')).kind).toBe('unknown');
   });
 });
