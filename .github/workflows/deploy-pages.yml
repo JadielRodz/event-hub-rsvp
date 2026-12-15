@@ -1,0 +1,65 @@
+# DO NOT ENABLE until Jadiel approves cutover.
+# This workflow must never run on push or pull_request.
+# GitHub Pages currently publishes the main branch source tree. Merging the
+# rebuild before Settings → Pages → Source is switched to "GitHub Actions"
+# would publish source instead of dist/.
+#
+# Cutover order:
+#   1. Jadiel approves this pull request.
+#   2. Switch Settings → Pages → Source to GitHub Actions.
+#   3. Merge.
+#   4. Run this workflow manually.
+#   5. Smoke-test https://synathrozo.com/rsvp.html?token=...
+# Rollback tag (Jadiel creates, not this workflow): legacy-static-1491cc3b
+
+name: Deploy GitHub Pages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Require public Firebase config before any deploy
+        env:
+          VITE_FIREBASE_API_KEY: ${{ vars.VITE_FIREBASE_API_KEY }}
+          VITE_FIREBASE_PROJECT_ID: ${{ vars.VITE_FIREBASE_PROJECT_ID }}
+          VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
+        run: |
+          test -n "$VITE_FIREBASE_API_KEY" || { echo "Refusing to deploy: VITE_FIREBASE_API_KEY is not set."; exit 1; }
+          test -n "$VITE_FIREBASE_PROJECT_ID" || { echo "Refusing to deploy: VITE_FIREBASE_PROJECT_ID is not set."; exit 1; }
+          test -n "$VITE_FIREBASE_APP_ID" || { echo "Refusing to deploy: VITE_FIREBASE_APP_ID is not set."; exit 1; }
+      - run: npm run build
+        env:
+          VITE_USE_MOCK_API: 'false'
+          VITE_FIREBASE_API_KEY: ${{ vars.VITE_FIREBASE_API_KEY }}
+          VITE_FIREBASE_AUTH_DOMAIN: ${{ vars.VITE_FIREBASE_AUTH_DOMAIN }}
+          VITE_FIREBASE_PROJECT_ID: ${{ vars.VITE_FIREBASE_PROJECT_ID }}
+          VITE_FIREBASE_STORAGE_BUCKET: ${{ vars.VITE_FIREBASE_STORAGE_BUCKET }}
+          VITE_FIREBASE_MESSAGING_SENDER_ID: ${{ vars.VITE_FIREBASE_MESSAGING_SENDER_ID }}
+          VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
+          VITE_EMAIL_FUNCTION_URL: ${{ vars.VITE_EMAIL_FUNCTION_URL }}
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - id: deployment
+        uses: actions/deploy-pages@v4

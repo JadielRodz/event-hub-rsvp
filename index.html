@@ -1,110 +1,40 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Synathrozo - Login</title>
-    <link rel="stylesheet" href="css/styles.css">
-    <!-- Supabase JS Library -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-</head>
-<body>
-    <div class="auth-container">
-        <div class="auth-card">
-            <div class="auth-header">
-                <a href="landing.html" class="logo">Synathrozo</a>
-                <p class="tagline">Create and manage your events with ease</p>
-            </div>
-
-            <form id="login-form" class="auth-form">
-                <h2>Welcome Back</h2>
-
-                <div id="message" class="message" style="display: none;"></div>
-
-                <div class="form-group">
-                    <label for="email">Email</label>
-                    <input
-                        type="email"
-                        id="email"
-                        name="email"
-                        required
-                        placeholder="Enter your email"
-                        autocomplete="email"
-                    >
-                </div>
-
-                <div class="form-group">
-                    <label for="password">Password</label>
-                    <input
-                        type="password"
-                        id="password"
-                        name="password"
-                        required
-                        placeholder="Enter your password"
-                        autocomplete="current-password"
-                    >
-                </div>
-
-                <button type="submit" id="login-btn" class="btn btn-primary btn-block">
-                    Log In
-                </button>
-
-                <p class="auth-switch">
-                    Don't have an account? <a href="signup.html">Sign up</a>
-                </p>
-            </form>
-        </div>
-    </div>
-
-    <!-- Load scripts in order -->
-    <script src="js/config.js"></script>
-    <script src="js/auth.js"></script>
-    <script src="js/main.js"></script>
-    <script>
-        // Check if already logged in
-        document.addEventListener('DOMContentLoaded', async () => {
-            await Auth.redirectIfAuthenticated();
-        });
-
-        // Handle login form submission
-        document.getElementById('login-form').addEventListener('submit', async (e) => {
-            e.preventDefault();
-
-            const email = document.getElementById('email').value.trim();
-            const password = document.getElementById('password').value;
-            const messageEl = document.getElementById('message');
-            const loginBtn = document.getElementById('login-btn');
-
-            // Clear previous messages
-            Utils.hideMessage(messageEl);
-
-            // Validate inputs
-            if (!Utils.isValidEmail(email)) {
-                Utils.showMessage(messageEl, 'Please enter a valid email address', 'error');
-                return;
-            }
-
-            if (!password) {
-                Utils.showMessage(messageEl, 'Please enter your password', 'error');
-                return;
-            }
-
-            // Show loading state
-            Utils.showLoading(loginBtn, 'Logging in...');
-
-            // Attempt login
-            const result = await Auth.signIn(email, password);
-
-            if (result.success) {
-                Utils.showMessage(messageEl, 'Login successful! Redirecting...', 'success');
-                setTimeout(() => {
-                    window.location.href = 'dashboard.html';
-                }, 1000);
-            } else {
-                Utils.hideLoading(loginBtn);
-                Utils.showMessage(messageEl, result.error || 'Login failed. Please try again.', 'error');
-            }
-        });
-    </script>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Synathrozo - Free Event Invitations & RSVP Management</title>
+    <meta
+      name="description"
+      content="Create beautiful event invitations and manage RSVPs for free. Perfect for baby showers, weddings, parties, and more."
+    />
+    <meta name="theme-color" content="#09090b" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Synathrozo" />
+    <meta property="og:title" content="Synathrozo — Beautiful invitations. Simple RSVPs." />
+    <meta
+      property="og:description"
+      content="Create stunning event invitations and track guest responses in one place. Free for hosts and guests."
+    />
+    <meta property="og:url" content="https://synathrozo.com/" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Synathrozo — Beautiful invitations. Simple RSVPs." />
+    <meta
+      name="twitter:description"
+      content="Create stunning event invitations and track guest responses in one place. Free for hosts and guests."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Great+Vibes&family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
 </html>
