@@ -46,6 +46,57 @@ body:has(.evite-page)::after {
   display: none;
 }
 
+/*
+  RSVP status copy sits on the cream invitation, not the dark app shell.
+  Global headings are #fafafa, which disappears on that background.
+  These colors are dark brown on the cream card (well above 4.5:1).
+*/
+.evite-page .evite-card:has(.evite-error),
+.evite-page .evite-card:has(.evite-loading),
+.evite-page .evite-card:has(.empty-state) {
+  animation: none;
+  opacity: 1;
+}
+
+.evite-page .evite-error h2,
+.evite-page .evite-error p,
+.evite-page .evite-error-icon,
+.evite-page .evite-loading p,
+.evite-page .empty-state h2,
+.evite-page .empty-state p,
+.evite-page .empty-icon {
+  color: #3a2424;
+  -webkit-text-fill-color: currentColor;
+  background-image: none;
+}
+
+.evite-page .evite-error p,
+.evite-page .evite-loading p,
+.evite-page .empty-state p {
+  color: #4a3330;
+}
+
+.evite-page .empty-icon {
+  background: #fff7f4;
+  border-color: #c4a8a4;
+}
+
+.evite-page .evite-spinner {
+  border-color: #e4d2ce;
+  border-top-color: #6b3030;
+}
+
+.evite-page .evite-message.error {
+  color: #7f1d1d;
+  background: #fef2f2;
+  border-color: #fecaca;
+}
+
+.evite-page .empty-state .btn-primary {
+  background: #9a3412;
+  color: #fffaf5;
+}
+
 .skeleton-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
@@ -67,8 +118,12 @@ body:has(.evite-page)::after {
 }
 
 @keyframes skeletonShimmer {
-  0% { background-position: 200% 0; }
-  100% { background-position: -100% 0; }
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
 }
 
 .btn-card {
