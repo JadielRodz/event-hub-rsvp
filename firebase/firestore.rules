@@ -1,0 +1,79 @@
+rules_version = '2';
+
+// DRAFT — NOT APPROVED.
+// Trey needs to review these rules before they are published to any Firebase project.
+// Nothing in this file has been deployed.
+//
+// Guest access is by document id. The invitation document id is the RSVP token.
+// `allow get` lets someone who already has that token read that one invitation.
+// `allow list` is only for the signed-in host, and only when the query is
+// limited to that host's documents. A guest cannot list or read other guests.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isHost(hostId) {
+      return signedIn() && request.auth.uid == hostId;
+    }
+
+    function eventHost(eventId) {
+      return get(/databases/$(database)/documents/events/$(eventId)).data.hostId;
+    }
+
+    match /profiles/{userId} {
+      allow get: if isHost(userId);
+      allow list: if false;
+      allow create, update: if isHost(userId)
+        && request.resource.data.keys().hasOnly(['email', 'fullName', 'createdAt']);
+      allow delete: if false;
+    }
+
+    match /events/{eventId} {
+      // Walk-in RSVPs (?event=) need to read one event. Listing every event is not allowed.
+      allow get: if true;
+      allow list: if signedIn() && resource.data.hostId == request.auth.uid;
+      allow create: if isHost(request.resource.data.hostId);
+      allow update, delete: if isHost(resource.data.hostId)
+        && request.resource.data.hostId == resource.data.hostId;
+    }
+
+    match /invitations/{token} {
+      allow get: if true;
+      allow list: if signedIn() && resource.data.hostId == request.auth.uid;
+
+      allow create: if signedIn()
+        && isHost(request.resource.data.hostId)
+        && request.resource.data.token == token
+        && request.resource.data.eventId is string
+        && request.resource.data.hostId == eventHost(request.resource.data.eventId)
+        && request.resource.data.status == 'pending';
+
+      allow create: if !signedIn()
+        && request.resource.data.token == token
+        && request.resource.data.status in ['accepted', 'declined']
+        && request.resource.data.guestCount is int
+        && request.resource.data.guestCount >= 0
+        && request.resource.data.guestCount <= 20
+        && request.resource.data.hostId == eventHost(request.resource.data.eventId);
+
+      allow update: if signedIn()
+        && isHost(resource.data.hostId)
+        && request.resource.data.hostId == resource.data.hostId
+        && request.resource.data.eventId == resource.data.eventId;
+
+      // Guest RSVP and "opened" tracking. Ownership fields cannot move.
+      // Status transitions are intentionally broad here and need a tighter review.
+      allow update: if request.resource.data.hostId == resource.data.hostId
+        && request.resource.data.eventId == resource.data.eventId
+        && request.resource.data.token == resource.data.token
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'name', 'phone', 'email', 'status', 'guestCount', 'message', 'respondedAt', 'openedAt'
+        ]);
+
+      allow delete: if signedIn() && isHost(resource.data.hostId);
+    }
+  }
+}

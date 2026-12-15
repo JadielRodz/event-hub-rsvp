@@ -1,0 +1,237 @@
+/* Additions on top of the ported legacy styles. */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary, #f59e0b);
+  outline-offset: 2px;
+}
+
+.evite-page :focus-visible {
+  outline-color: #9a6060;
+}
+
+/* Amber buttons need dark text. White on #f59e0b fails contrast. */
+.btn-primary,
+.btn-primary.btn-sm,
+.btn-primary.btn-lg,
+.cta .btn-primary,
+.step-number {
+  color: #09090b;
+}
+
+.landing-page .btn-primary.btn-sm,
+.landing-page .btn-primary.btn-lg {
+  color: #09090b;
+}
+
+input[type='datetime-local'],
+input[type='date'],
+input[type='time'] {
+  color-scheme: dark;
+}
+
+body:has(.evite-page)::before,
+body:has(.evite-page)::after {
+  display: none;
+}
+
+.skeleton-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1.125rem;
+}
+
+.skeleton-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.375rem;
+}
+
+.skeleton-line {
+  border-radius: 0.25rem;
+  background: linear-gradient(90deg, #27272a 0%, #3f3f46 40%, #27272a 80%);
+  background-size: 300% 100%;
+  animation: skeletonShimmer 1.6s ease-in-out infinite;
+}
+
+@keyframes skeletonShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -100% 0; }
+}
+
+.btn-card {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.375rem 0.875rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: transparent;
+  border: 1px solid var(--border-hover);
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+}
+
+.btn-card:hover {
+  color: var(--text-primary);
+  background: var(--border);
+}
+
+.template-card {
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  width: 100%;
+  cursor: pointer;
+}
+
+.template-card:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.nav-toggle[aria-expanded='true'] span:nth-child(1) {
+  transform: translateY(7px) rotate(45deg);
+}
+
+.nav-toggle[aria-expanded='true'] span:nth-child(2) {
+  opacity: 0;
+}
+
+.nav-toggle[aria-expanded='true'] span:nth-child(3) {
+  transform: translateY(-7px) rotate(-45deg);
+}
+
+@media (max-width: 640px) {
+  .nav-menu .btn {
+    width: 100%;
+    margin-top: 0.25rem;
+  }
+}
+
+.unreachable {
+  border: 1px solid var(--warning-border);
+  background: var(--warning-bg);
+}
+
+.page-loading {
+  min-height: 50vh;
+}
+
+.registry-links-section {
+  margin-top: 18px;
+  text-align: center;
+}
+
+.registry-intro {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  color: #806868;
+  margin-bottom: 10px;
+}
+
+.registry-links-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.registry-link-btn {
+  display: inline-block;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid #e0d0d0;
+  color: #806060;
+  text-decoration: none;
+  font-family: 'Cormorant Garamond', serif;
+}
+
+.custom-invitation-container {
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+}
+
+.custom-invitation-image {
+  width: 100%;
+  border-radius: 16px;
+  display: block;
+  margin-bottom: 16px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
+}
+
+.custom-rsvp-form {
+  background: #fff;
+  border-radius: 16px;
+  padding: 20px 18px 24px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+  color: #3f3f46;
+}
+
+.custom-rsvp-form h2,
+.custom-rsvp-form h3 {
+  color: #18181b;
+}
+
+.custom-event-details p {
+  color: #52525b;
+  margin: 0.25rem 0;
+}
+
+.custom-attending-options {
+  display: grid;
+  gap: 8px;
+}
+
+.custom-attending-option {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 10px 12px;
+  border: 1px solid #e4e4e7;
+  border-radius: 10px;
+  background: #fafafa;
+}
+
+.custom-rsvp-form .form-group input,
+.custom-rsvp-form .form-group select,
+.custom-rsvp-form .form-group textarea {
+  background: #fff;
+  color: #18181b;
+  border-color: #e4e4e7;
+}
+
+.not-found-page {
+  min-height: 70vh;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .evite-form-row,
+  .custom-rsvp-form .form-row {
+    grid-template-columns: 1fr;
+  }
+}

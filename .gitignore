@@ -34,3 +34,12 @@ npm-debug.log*
 
 # Dependencies (if any added later)
 node_modules/
+functions/lib/
+
+supabase/.temp
+dist/
+playwright-report/
+test-results/
+blob-report/
+coverage/
+.vite/

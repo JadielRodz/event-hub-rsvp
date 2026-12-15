@@ -1,0 +1,35 @@
+name: CI
+
+# Builds and tests the rebuild. This workflow does not deploy.
+# GitHub Pages for this repo publishes the main branch source. Do not merge
+# until Pages is switched to GitHub Actions. See docs/REBUILD.md.
+
+on:
+  pull_request:
+  push:
+    branches:
+      - cursor/rebuild-vite-react-6573
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run test
+      - run: npm run build
+        env:
+          # The review artifact runs in mock mode. Cutover builds set the
+          # public Firebase web config and VITE_USE_MOCK_API=false. See deploy-pages.yml.
+          VITE_USE_MOCK_API: 'true'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist
+          if-no-files-found: error
