@@ -1733,7 +1733,7 @@
             document.getElementById('loading').style.display = 'none';
 
             if (!result.success || !result.data) {
-                showError();
+                showLookupError(result);
                 return;
             }
 
@@ -1756,7 +1756,7 @@
             document.getElementById('loading').style.display = 'none';
 
             if (!result.success || !result.data) {
-                showError();
+                showLookupError(result);
                 return;
             }
 
@@ -2308,10 +2308,33 @@
             document.getElementById('success-state').style.display = 'block';
         }
 
-        // Show error state
-        function showError() {
+        // A missing or unknown invitation stays on the not-found card.
+        // Transport failures (paused project, network down) get their own message
+        // so guests are not told the invitation itself is gone.
+        function isServiceFailure(result) {
+            const message = String(result && result.error || '').toLowerCase();
+            if (!message) return false;
+            return /failed to fetch|network|timeout|timed out|unavailable|paused|bad gateway|gateway|econnrefused|enotfound|getaddrinfo|load failed|connection (refused|reset|closed|failed)|502|503|504/.test(message);
+        }
+
+        function showLookupError(result) {
+            showError(isServiceFailure(result) ? 'service' : undefined);
+        }
+
+        // Show error state. Called with no argument for a missing or unknown invitation.
+        function showError(reason) {
             document.getElementById('loading').style.display = 'none';
-            document.getElementById('error-state').style.display = 'block';
+            const card = document.getElementById('error-state');
+            const heading = card.querySelector('h2');
+            const detail = card.querySelector('p');
+            if (reason === 'service') {
+                heading.textContent = 'Service Unavailable';
+                detail.textContent = 'We could not reach the invitation service. Please try again in a few minutes.';
+            } else {
+                heading.textContent = 'Invitation Not Found';
+                detail.textContent = 'This invitation link is no longer available.';
+            }
+            card.style.display = 'block';
         }
 
         // Add to calendar
@@ -2345,75 +2368,5 @@
             URL.revokeObjectURL(url);
         }
     </script>
-    <script>
-
-        window.supabaseClient = supabase.createClient(supabaseUrl, supabaseKey);
-        
-        document.addEventListener("DOMContentLoaded", async () => {
-          const params = new URLSearchParams(window.location.search);
-          const token = params.get("token");
-        
-          if (!token) {
-            showError("Invalid invitation link.");
-            return;
-          }
-        
-          console.log("RSVP token:", token);
-        
-          const { data, error } = await supabaseClient
-            .from("invitations")
-            .select(`
-              *,
-              events (
-                id,
-                title,
-                description,
-                event_date,
-                location
-              )
-            `)
-            .eq("token", token)
-            .single();
-        
-          if (error || !data) {
-            console.error(error);
-            showError("Invitation not found or expired.");
-            return;
-          }
-        
-          populateInvitation(data);
-        });
-        
-        function showError(message) {
-          document.body.innerHTML = `
-            <div class="evite-error">
-              <div class="evite-error-icon">💔</div>
-              <h2>Invitation Not Found</h2>
-              <p>${message}</p>
-            </div>
-          `;
-        }
-        
-        function populateInvitation(invite) {
-          console.log("Loaded invite:", invite);
-        
-          // Example bindings – match these selectors to your actual HTML
-          document.querySelector(".evite-title").textContent = invite.events.title;
-          document.querySelector(".evite-description-text").textContent =
-            invite.events.description || "";
-        
-          document.querySelector(".evite-details").innerHTML = `
-            <div class="evite-details-line">
-              <span class="evite-details-label">When:</span>
-              ${Events.formatDate(invite.events.event_date)}
-            </div>
-            <div class="evite-details-line">
-              <span class="evite-details-label">Where:</span>
-              ${invite.events.location || "TBA"}
-            </div>
-          `;
-        }
-        </script>
-        
 </body>
 </html>
